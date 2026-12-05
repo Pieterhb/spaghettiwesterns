@@ -440,7 +440,6 @@ function build404Html(slug) {{
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Film Not Found &mdash; ${{SITE_NAME}}</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="canonical" href="${{SITE_URL}}/">
   <link rel="stylesheet" href="${{SITE_URL}}/style.css?v=2.2">
 </head>
 <body>
@@ -481,7 +480,10 @@ export default {{
 
     // 2. Edge cache lookup for SSR ?film=slug requests
     const cache = typeof caches !== "undefined" ? caches.default : null;
-    const cacheKey = new Request(url.toString(), request);
+    const cacheUrl = (filmSlug && FILM_LOOKUP[filmSlug])
+      ? `${{url.origin}}/?film=${{encodeURIComponent(filmSlug)}}`
+      : url.toString();
+    const cacheKey = new Request(cacheUrl, request);
     if (cache && filmSlug && (url.pathname === "/" || url.pathname === "")) {{
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
@@ -556,6 +558,12 @@ export default {{
         html = html.replace('<meta name="description"', '<meta name="robots" content="index, follow">\\n  <meta name="description"');
       }}
 
+      // Strip homepage WebSite/WebApplication/FAQPage JSON-LD so ?film= pages present as distinct Movie entities
+      html = html.replace(
+        /<!-- Schema\\.org WebSite & WebApplication Structured Data -->[\\s\\S]*?<\\/script>\\s*/,
+        ""
+      );
+
       // Structured Data: Movie & BreadcrumbList
       const actorList = [];
       if (film.a) actorList.push({{"@type": "Person", "name": film.a}});
@@ -569,10 +577,20 @@ export default {{
       }}
       if (actorList.length === 0) actorList.push({{"@type": "Person", "name": "Ensemble Cast"}});
 
+      const altNames = film.alt
+        ? film.alt.split("•").map(s => s.trim()).filter(Boolean)
+        : [];
+
       const movieSchema = {{
         "@context": "https://schema.org",
         "@type": "Movie",
+        "@id": `${{filmUrl}}#movie`,
+        "mainEntityOfPage": {{
+          "@type": "WebPage",
+          "@id": filmUrl
+        }},
         "name": film.t,
+        ...(altNames.length > 0 ? {{"alternateName": altNames}} : {{}}),
         "image": `${{SITE_URL}}/1.jpg`,
         "dateCreated": film.y,
         "datePublished": film.y,
