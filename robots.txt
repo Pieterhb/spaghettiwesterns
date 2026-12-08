@@ -1,4 +1,29 @@
+# robots.txt for https://spaghetti-westerns.softcoverbooks.co.za/
+# Default: allow search engines, AI search/fetchers, approved AI training
+# (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, Meta-ExternalAgent),
+# and AhrefsBot / SemrushBot.
 User-agent: *
 Allow: /
+Disallow: /cdn-cgi/
+
+# Block aggressive / bulk-dataset AI crawlers
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+# Block unnecessary commercial SEO / scraping crawlers
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
 
 Sitemap: https://spaghetti-westerns.softcoverbooks.co.za/sitemap.xml
